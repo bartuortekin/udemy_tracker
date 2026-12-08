@@ -13,6 +13,8 @@ Proje yürütücüsü tarafından tutulur. Her iş kalemi; sorumlu, tarih, durum
 | 8 Ara 2026 | Haftalık grafik, seri göstergesi, ilk kurs kartı | Geliştirme | Tamamlandı | `370878b` |
 | 8 Ara 2026 | Uygulama adı, paket kimliği, ikon | Geliştirme | Tamamlandı | `502cea1` ve sonrası |
 | 8 Ara 2026 | Kapsam/iş planı, organizasyon şeması, performans kaydı, 2. ilerleme raporu | Proje yönetimi | Tamamlandı | `docs/` |
+| 9 Ara 2026 | Zamanlayıcı tasarımı, form düzeni, grafik ekseni, bildirim ikonu | Geliştirme | Tamamlandı | `73b55a1` |
+| 9 Ara 2026 | Ekran görüntüleri, 2. ilerleme sunumu (PPTX/PDF), proje raporu (DOCX/PDF) | Proje yönetimi | Tamamlandı | `docs/sunum`, `docs/screenshots` |
 |  | Gerçek cihazda kullanılabilirlik testi | Test |  |  |
 |  | Blog yazısı yayını (bağlantı) | Halkla ilişkiler |  |  |
 |  | YouTube demo videosu (bağlantı) | Halkla ilişkiler |  |  |

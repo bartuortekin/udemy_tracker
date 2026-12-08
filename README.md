@@ -24,6 +24,13 @@ Kullanıcının takip ettiği kursları, günlük çalışma kapasitesini ve hed
 
 ## Ekranlar
 
+<p align="center">
+  <img src="docs/screenshots/01_bugun.png" width="200" alt="Bugün">
+  <img src="docs/screenshots/02_kurslar.png" width="200" alt="Kurslar">
+  <img src="docs/screenshots/06_istatistik_grafik.png" width="200" alt="İstatistik">
+  <img src="docs/screenshots/07_ayarlar.png" width="200" alt="Ayarlar">
+</p>
+
 | Sekme / ekran | Açıklama |
 | --- | --- |
 | Bugün | Günlük ilerleme, seri, bugünün planı, günlük süre ayarı |
@@ -103,6 +110,9 @@ APK çıktısı: `build/app/outputs/flutter-apk/app-release.apk`
 | [2. ilerleme raporu](docs/04-ilerleme-raporu-2.md) | Rapor ve sunum slayt içeriği |
 | [Demo senaryosu](docs/05-demo-senaryosu.md) | Canlı demo adımları, olası sorular |
 | [Tanıtım](docs/06-tanitim-blog-ve-video.md) | Blog yazısı, video senaryosu |
+| [Sunum (PPTX)](docs/sunum/Kurs_Takip_2_Ilerleme_Sunumu.pptx) · [PDF](docs/sunum/Kurs_Takip_2_Ilerleme_Sunumu.pdf) | 2. ilerleme sunumu, 12 slayt, konuşmacı notlarıyla |
+| [Rapor (DOCX)](docs/sunum/Kurs_Takip_Proje_Raporu.docx) · [PDF](docs/sunum/Kurs_Takip_Proje_Raporu.pdf) | Proje dokümanı ve 2. ilerleme raporu |
+| [Ekran görüntüleri](docs/screenshots/) | Android emülatöründen 11 ekran |
 
 ## Proje Organizasyonu
 

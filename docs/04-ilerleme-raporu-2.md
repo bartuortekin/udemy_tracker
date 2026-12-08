@@ -21,7 +21,15 @@
 
 ---
 
-## Sunum slaytları (5–10 dk, 10 slayt)
+## Sunum dosyaları
+
+- Sunum: `docs/sunum/Kurs_Takip_2_Ilerleme_Sunumu.pptx` (PDF yedeği aynı klasörde). 12 slayt, her slaytta konuşmacı notları var.
+- Rapor: `docs/sunum/Kurs_Takip_Proje_Raporu.docx` / `.pdf`
+- Ekran görüntüleri: `docs/screenshots/`
+
+Aşağıdaki metin taslak slayt içeriğidir; güncel ve son hâli PPTX dosyasındadır.
+
+## Sunum slaytları (taslak)
 
 ### 1. Kapak
 **Kurs Takip:** Çevrim içi kurslar için çalışma planlayıcı · 2. İlerleme Sunumu · Bartu Örtekin
