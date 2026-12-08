@@ -71,7 +71,7 @@ class LocalNotificationReminderScheduler implements ReminderScheduler {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('ic_notification'),
         // Permission is requested only when the user enables the reminder.
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,

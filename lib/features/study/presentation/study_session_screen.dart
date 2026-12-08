@@ -79,25 +79,100 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final course = widget.course;
+    final total = course.totalDurationMinutes;
+    final progress = total > 0
+        ? (course.completedMinutes / total).clamp(0.0, 1.0).toDouble()
+        : 0.0;
+    final remainingHours =
+        ((total - course.completedMinutes).clamp(0, total) / 60)
+            .toStringAsFixed(1);
+    // The ring fills once per minute, since only whole minutes are recorded.
+    final minuteProgress = (_seconds % 60) / 60;
+
     return Scaffold(
-      appBar: AppBar(title: Text(widget.course.title)),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              _formatTime(_seconds),
-              style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 40),
-            if (!_isRunning)
-              ElevatedButton(
-                onPressed: _startTimer,
-                child: const Text('Başla'),
+      appBar: AppBar(title: const Text('Çalışma oturumu')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Text(
+                course.title,
+                style: theme.textTheme.headlineSmall,
+                textAlign: TextAlign.center,
               ),
-            if (_isRunning)
-              ElevatedButton(onPressed: _stopTimer, child: const Text('Bitir')),
-          ],
+              const SizedBox(height: 8),
+              Text(
+                '%${(progress * 100).round()} tamamlandı · $remainingHours saat kaldı',
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              const Spacer(),
+              SizedBox.square(
+                dimension: 260,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CircularProgressIndicator(
+                      value: _isRunning ? minuteProgress : 0,
+                      strokeWidth: 14,
+                      strokeCap: StrokeCap.round,
+                      backgroundColor: colors.primaryContainer,
+                    ),
+                    Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _formatTime(_seconds),
+                            style: theme.textTheme.displayMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            _isRunning ? 'çalışılıyor' : 'hazır',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: _isRunning
+                    ? FilledButton.tonalIcon(
+                        onPressed: _stopTimer,
+                        icon: const Icon(Icons.stop_rounded),
+                        label: const Text('Bitir ve kaydet'),
+                      )
+                    : FilledButton.icon(
+                        onPressed: _startTimer,
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: const Text('Başla'),
+                      ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Bir dakikadan kısa oturumlar kaydedilmez.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

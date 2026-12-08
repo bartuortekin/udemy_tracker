@@ -225,7 +225,13 @@ class _WeeklyChart extends StatelessWidget {
       (max, d) => d.minutes > max ? d.minutes : max,
     );
     // Leave headroom above the tallest bar; keep an empty week readable.
-    final maxY = maxMinutes == 0 ? 60.0 : maxMinutes * 1.25;
+    // Four gridlines on round 15-minute steps, with headroom above the
+    // tallest bar; an empty week still shows a readable 0–60 axis.
+    final step = maxMinutes == 0
+        ? 15
+        : ((maxMinutes * 1.1) / 4 / 15).ceil() * 15;
+    final interval = step.toDouble();
+    final maxY = interval * 4;
 
     return Card(
       child: Padding(
@@ -238,7 +244,7 @@ class _WeeklyChart extends StatelessWidget {
               alignment: BarChartAlignment.spaceAround,
               gridData: FlGridData(
                 drawVerticalLine: false,
-                horizontalInterval: maxY / 4,
+                horizontalInterval: interval,
                 getDrawingHorizontalLine: (_) => FlLine(
                   color: colors.outlineVariant.withValues(alpha: 0.5),
                   strokeWidth: 1,
@@ -252,7 +258,7 @@ class _WeeklyChart extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     reservedSize: 36,
-                    interval: maxY / 4,
+                    interval: interval,
                     getTitlesWidget: (value, meta) => Text(
                       value == meta.max ? '' : '${value.round()}',
                       style: theme.textTheme.labelSmall,

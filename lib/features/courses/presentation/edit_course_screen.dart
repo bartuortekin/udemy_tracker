@@ -138,10 +138,12 @@ class _EditCourseScreenState extends ConsumerState<EditCourseScreen> {
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
+            const SizedBox(height: 8),
             TextField(
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Kurs adı'),
             ),
+            const SizedBox(height: 12),
             TextField(
               controller: _durationController,
               keyboardType: TextInputType.number,
@@ -149,6 +151,7 @@ class _EditCourseScreenState extends ConsumerState<EditCourseScreen> {
                 labelText: 'Toplam süre (saat)',
               ),
             ),
+            const SizedBox(height: 12),
             TextField(
               controller: _sectionsController,
               keyboardType: TextInputType.number,
@@ -171,7 +174,7 @@ class _EditCourseScreenState extends ConsumerState<EditCourseScreen> {
               ],
             ),
             const SizedBox(height: 24),
-            ElevatedButton(
+            FilledButton(
               onPressed: _save,
               child: const Text('Değişiklikleri kaydet'),
             ),
