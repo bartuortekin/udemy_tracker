@@ -142,6 +142,17 @@ void main() {
       expect(studyMinutesToday(sessions, now), 20);
     });
 
+    test('lists minutes for each of the last seven days', () {
+      final days = dailyStudyMinutes(sessions, now);
+
+      expect(days, hasLength(7));
+      expect(days.first.day, DateTime(2026, 9, 10));
+      expect(days.first.minutes, 30);
+      expect(days.last.day, DateTime(2026, 9, 16));
+      expect(days.last.minutes, 20);
+      expect(days.map((d) => d.minutes).reduce((a, b) => a + b), 50);
+    });
+
     test('aggregates the current and previous six calendar days', () {
       expect(studyMinutesInLast7CalendarDays(sessions, now), 50);
     });

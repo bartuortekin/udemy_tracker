@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/state/app_store.dart';
@@ -87,6 +88,10 @@ class StatisticsContent extends StatelessWidget {
             );
           },
         ),
+        const SizedBox(height: 28),
+        Text('Son 7 gün', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        _WeeklyChart(days: dailyStudyMinutes(sessions, now)),
         const SizedBox(height: 28),
         Text('En çok çalışılan', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
@@ -198,6 +203,117 @@ class _CourseProgressCard extends StatelessWidget {
             const SizedBox(height: 10),
             LinearProgressIndicator(value: progress),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+const _weekdayLabels = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+
+class _WeeklyChart extends StatelessWidget {
+  const _WeeklyChart({required this.days});
+
+  final List<({DateTime day, int minutes})> days;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final maxMinutes = days.fold(
+      0,
+      (max, d) => d.minutes > max ? d.minutes : max,
+    );
+    // Leave headroom above the tallest bar; keep an empty week readable.
+    final maxY = maxMinutes == 0 ? 60.0 : maxMinutes * 1.25;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 20, 16, 8),
+        child: SizedBox(
+          height: 180,
+          child: BarChart(
+            BarChartData(
+              maxY: maxY,
+              alignment: BarChartAlignment.spaceAround,
+              gridData: FlGridData(
+                drawVerticalLine: false,
+                horizontalInterval: maxY / 4,
+                getDrawingHorizontalLine: (_) => FlLine(
+                  color: colors.outlineVariant.withValues(alpha: 0.5),
+                  strokeWidth: 1,
+                ),
+              ),
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                topTitles: const AxisTitles(),
+                rightTitles: const AxisTitles(),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 36,
+                    interval: maxY / 4,
+                    getTitlesWidget: (value, meta) => Text(
+                      value == meta.max ? '' : '${value.round()}',
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ),
+                ),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 28,
+                    getTitlesWidget: (value, meta) {
+                      final index = value.toInt();
+                      if (index < 0 || index >= days.length) {
+                        return const SizedBox.shrink();
+                      }
+                      final isToday = index == days.length - 1;
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          isToday
+                              ? 'Bugün'
+                              : _weekdayLabels[days[index].day.weekday - 1],
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: isToday ? FontWeight.bold : null,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              barTouchData: BarTouchData(
+                touchTooltipData: BarTouchTooltipData(
+                  getTooltipColor: (_) => colors.inverseSurface,
+                  getTooltipItem: (group, groupIndex, rod, rodIndex) =>
+                      BarTooltipItem(
+                        '${rod.toY.round()} dk',
+                        TextStyle(color: colors.onInverseSurface),
+                      ),
+                ),
+              ),
+              barGroups: [
+                for (var i = 0; i < days.length; i++)
+                  BarChartGroupData(
+                    x: i,
+                    barRods: [
+                      BarChartRodData(
+                        toY: days[i].minutes.toDouble(),
+                        width: 18,
+                        color: i == days.length - 1
+                            ? colors.primary
+                            : colors.primary.withValues(alpha: 0.55),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(6),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

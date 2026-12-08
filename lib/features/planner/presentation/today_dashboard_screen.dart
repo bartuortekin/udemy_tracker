@@ -4,6 +4,7 @@ import '../../../core/state/app_store.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../courses/data/course_model.dart';
 import '../../study/data/study_session_statistics.dart';
+import '../../courses/presentation/add_course_screen.dart';
 import '../../study/presentation/study_session_screen.dart';
 import '../domain/daily_planner_service.dart';
 
@@ -22,6 +23,7 @@ class TodayDashboardScreen extends ConsumerWidget {
       date: now,
     );
     final coursesById = {for (final course in store.courses) course.id: course};
+    final streak = currentStudyStreak(store.sessions, now);
 
     return Scaffold(
       appBar: AppBar(
@@ -41,11 +43,14 @@ class TodayDashboardScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _TodayProgressCard(plan: plan),
+          _TodayProgressCard(plan: plan, streak: streak),
           const SizedBox(height: 28),
           Text('Bugünün planı', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
-          if (plan.items.isEmpty) const _EmptyPlanCard(),
+          if (store.courses.isEmpty)
+            const _NoCoursesCard()
+          else if (plan.items.isEmpty)
+            const _EmptyPlanCard(),
           ...plan.items.map((item) {
             final course = coursesById[item.courseId];
             if (course == null) {
@@ -158,9 +163,10 @@ class _DailyCapacityDialogState extends State<DailyCapacityDialog> {
 }
 
 class _TodayProgressCard extends StatelessWidget {
-  const _TodayProgressCard({required this.plan});
+  const _TodayProgressCard({required this.plan, required this.streak});
 
   final DailyPlan plan;
+  final int streak;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +184,22 @@ class _TodayProgressCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Bugünkü ilerleme', style: theme.textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Bugünkü ilerleme',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                if (streak > 0)
+                  Chip(
+                    avatar: const Text('🔥'),
+                    label: Text('$streak günlük seri'),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
             const SizedBox(height: 12),
             Text(
               '${plan.completedMinutesToday} / ${plan.dailyAvailableMinutes} dk',
@@ -188,8 +209,49 @@ class _TodayProgressCard extends StatelessWidget {
             LinearProgressIndicator(value: progress, minHeight: 8),
             const SizedBox(height: 12),
             Text(
-              'Bugün ${plan.remainingAvailableMinutes} dk kaldı',
+              progress >= 1
+                  ? 'Günlük hedefini tamamladın, tebrikler! 🎉'
+                  : 'Bugün ${plan.remainingAvailableMinutes} dk kaldı',
               style: theme.textTheme.bodyLarge,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NoCoursesCard extends StatelessWidget {
+  const _NoCoursesCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Icon(
+              Icons.school_outlined,
+              size: 48,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(height: 12),
+            Text('Henüz kurs yok', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            const Text(
+              'İlk kursunu ekle; günlük planın otomatik oluşturulsun.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AddCourseScreen()),
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text('Kurs ekle'),
             ),
           ],
         ),

@@ -55,3 +55,30 @@ int currentStudyStreak(Iterable<StudySession> sessions, DateTime now) {
   }
   return streak;
 }
+
+/// Minutes studied on each of the [days] local calendar days ending today,
+/// oldest first. Days without study are included with zero minutes.
+List<({DateTime day, int minutes})> dailyStudyMinutes(
+  Iterable<StudySession> sessions,
+  DateTime now, {
+  int days = 7,
+}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final totals = <DateTime, int>{
+    for (var offset = days - 1; offset >= 0; offset--)
+      DateTime(today.year, today.month, today.day - offset): 0,
+  };
+  for (final session in sessions) {
+    final day = DateTime(
+      session.endedAt.year,
+      session.endedAt.month,
+      session.endedAt.day,
+    );
+    if (totals.containsKey(day)) {
+      totals[day] = totals[day]! + session.durationMinutes;
+    }
+  }
+  return [
+    for (final entry in totals.entries) (day: entry.key, minutes: entry.value),
+  ];
+}
