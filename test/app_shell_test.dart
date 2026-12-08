@@ -35,6 +35,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Genel bakış'), findsOneWidget);
 
+    await tester.tap(find.text('Ayarlar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Günlük hatırlatma'), findsOneWidget);
+    expect(find.text('Verileri dışa aktar'), findsOneWidget);
+
     await tester.runAsync(db.close);
   });
 }

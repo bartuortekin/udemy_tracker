@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart';
 import 'app_shell.dart';
 import 'core/database/app_database.dart';
 import 'core/database/legacy_hive_migration.dart';
+import 'core/notifications/reminder_scheduler.dart';
 import 'core/state/app_store.dart';
 import 'core/theme/app_theme.dart';
 
@@ -14,7 +15,15 @@ void main() async {
 
   final db = await AppDatabase.open();
   await _importLegacyHiveData(db);
-  final store = await AppStore.load(db);
+  final store = await AppStore.load(
+    db,
+    reminderScheduler: LocalNotificationReminderScheduler(),
+  );
+  // Scheduled notifications survive restarts; re-sync in case the time zone
+  // or app version changed. Never block startup on it.
+  store.syncReminder().catchError(
+    (Object error) => debugPrint('Reminder sync failed: $error'),
+  );
 
   runApp(
     ProviderScope(

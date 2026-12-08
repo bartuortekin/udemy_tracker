@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'features/courses/presentation/course_list_screen.dart';
 import 'features/planner/presentation/today_dashboard_screen.dart';
+import 'features/settings/presentation/settings_screen.dart';
 import 'features/stats/presentation/stats_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -17,6 +18,7 @@ class _AppShellState extends State<AppShell> {
     TodayDashboardScreen(),
     CourseListScreen(),
     StatsScreen(),
+    SettingsScreen(),
   ];
 
   @override
@@ -31,11 +33,25 @@ class _AppShellState extends State<AppShell> {
           });
         },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.today), label: 'Bugün'),
-          NavigationDestination(icon: Icon(Icons.menu_book), label: 'Kurslar'),
           NavigationDestination(
-            icon: Icon(Icons.bar_chart),
+            icon: Icon(Icons.today_outlined),
+            selectedIcon: Icon(Icons.today),
+            label: 'Bugün',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: 'Kurslar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart),
             label: 'İstatistik',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
+            label: 'Ayarlar',
           ),
         ],
       ),
