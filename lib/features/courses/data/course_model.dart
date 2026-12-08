@@ -1,47 +1,23 @@
-import 'package:hive/hive.dart';
+import '../../../core/database/db_date.dart';
 
-part 'course_model.g.dart';
-
-@HiveType(typeId: 0)
-class Course extends HiveObject {
-  @HiveField(0)
+/// A course the learner is tracking. Persisted in the `courses` SQLite table.
+class Course {
   String id;
-
-  @HiveField(1)
   String title;
-
-  @HiveField(2)
   int totalDurationMinutes;
-
-  @HiveField(3)
   int totalSections;
 
-  @HiveField(4)
+  /// Legacy per-course capacity; the global daily capacity drives plans.
   int dailyStudyMinutes;
-
-  @HiveField(5)
   DateTime startDate;
-
-  @HiveField(6)
   int completedMinutes;
-
-  @HiveField(7)
   int streak;
-
-  // ✅ NEW FIELDS (for planner + tracking)
-
-  @HiveField(8)
   int totalDays;
-
-  @HiveField(9)
   int todayCompletedMinutes;
-
-  @HiveField(10)
   DateTime? lastStudyDate;
 
   /// Optional explicit completion goal. Legacy courses derive an effective
   /// target date from startDate and totalDays when this is null.
-  @HiveField(11)
   DateTime? targetDate;
 
   Course({
@@ -51,13 +27,41 @@ class Course extends HiveObject {
     required this.totalSections,
     required this.dailyStudyMinutes,
     required this.startDate,
-    required this.totalDays, // ✅ NEW REQUIRED
-
+    required this.totalDays,
     this.completedMinutes = 0,
     this.streak = 0,
-
-    this.todayCompletedMinutes = 0, // ✅ NEW
-    this.lastStudyDate, // ✅ NEW
+    this.todayCompletedMinutes = 0,
+    this.lastStudyDate,
     this.targetDate,
   });
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'title': title,
+    'total_duration_minutes': totalDurationMinutes,
+    'total_sections': totalSections,
+    'daily_study_minutes': dailyStudyMinutes,
+    'start_date': encodeDate(startDate),
+    'total_days': totalDays,
+    'completed_minutes': completedMinutes,
+    'streak': streak,
+    'today_completed_minutes': todayCompletedMinutes,
+    'last_study_date': encodeNullableDate(lastStudyDate),
+    'target_date': encodeNullableDate(targetDate),
+  };
+
+  factory Course.fromMap(Map<String, Object?> map) => Course(
+    id: map['id']! as String,
+    title: map['title']! as String,
+    totalDurationMinutes: map['total_duration_minutes']! as int,
+    totalSections: map['total_sections']! as int,
+    dailyStudyMinutes: map['daily_study_minutes']! as int,
+    startDate: decodeDate(map['start_date']! as String),
+    totalDays: map['total_days']! as int,
+    completedMinutes: map['completed_minutes']! as int,
+    streak: map['streak']! as int,
+    todayCompletedMinutes: map['today_completed_minutes']! as int,
+    lastStudyDate: decodeNullableDate(map['last_study_date'] as String?),
+    targetDate: decodeNullableDate(map['target_date'] as String?),
+  );
 }

@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/state/app_store.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/course_progress.dart';
 import '../data/course_model.dart';
 
-class AddCourseScreen extends StatefulWidget {
+class AddCourseScreen extends ConsumerStatefulWidget {
   const AddCourseScreen({super.key});
 
   @override
-  State<AddCourseScreen> createState() => _AddCourseScreenState();
+  ConsumerState<AddCourseScreen> createState() => _AddCourseScreenState();
 }
 
-class _AddCourseScreenState extends State<AddCourseScreen> {
+class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
   final _titleController = TextEditingController();
   final _durationController = TextEditingController();
   final _sectionsController = TextEditingController();
@@ -45,7 +46,7 @@ class _AddCourseScreenState extends State<AddCourseScreen> {
     }
   }
 
-  void _saveCourse() {
+  Future<void> _saveCourse() async {
     final title = _titleController.text.trim();
     final durationHours = int.tryParse(_durationController.text);
     final sections = int.tryParse(_sectionsController.text);
@@ -93,17 +94,26 @@ class _AddCourseScreenState extends State<AddCourseScreen> {
       title: title,
       totalDurationMinutes: totalMinutes,
       totalSections: validSections,
-      // Retained only for legacy Hive compatibility; global capacity drives plans.
+      // Legacy per-course field; the global daily capacity drives plans.
       dailyStudyMinutes: 0,
       startDate: validStartDate,
       totalDays: totalDays,
       targetDate: validTargetDate,
     );
 
-    Hive.box<Course>('courses').put(course.id, course);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Course saved.')));
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(appStoreProvider).addCourse(course);
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not save the course. Try again.')),
+      );
+      return;
+    }
+    messenger.showSnackBar(const SnackBar(content: Text('Course saved.')));
+    if (mounted) {
+      Navigator.pop(context);
+    }
   }
 
   @override

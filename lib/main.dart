@@ -1,21 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'features/courses/data/course_model.dart';
-import 'features/courses/presentation/course_list_screen.dart';
+import 'package:sqflite/sqflite.dart';
+import 'app_shell.dart';
+import 'core/database/app_database.dart';
+import 'core/database/legacy_hive_migration.dart';
+import 'core/state/app_store.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Hive.initFlutter();
+  final db = await AppDatabase.open();
+  await _importLegacyHiveData(db);
+  final store = await AppStore.load(db);
 
-  //  await Hive.deleteBoxFromDisk('courses');
+  runApp(
+    ProviderScope(
+      overrides: [appStoreProvider.overrideWith((ref) => store)],
+      child: const MyApp(),
+    ),
+  );
+}
 
-  Hive.registerAdapter(CourseAdapter());
-
-  await Hive.openBox<Course>('courses');
-
-  runApp(const ProviderScope(child: MyApp()));
+/// Older builds stored data with Hive. Import it once; never block startup.
+Future<void> _importLegacyHiveData(Database db) async {
+  final migration = LegacyHiveMigration(db);
+  try {
+    if (await migration.isDone) {
+      return;
+    }
+    await Hive.initFlutter();
+    final result = await migration.run();
+    debugPrint(
+      'Hive -> SQLite: ${result.courses} courses, '
+      '${result.sessions} sessions imported.',
+    );
+  } catch (error, stackTrace) {
+    debugPrint('Legacy Hive import failed: $error\n$stackTrace');
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -26,7 +48,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Course Tracker',
       theme: ThemeData(useMaterial3: true),
-      home: const CourseListScreen(),
+      home: const AppShell(),
     );
   }
 }

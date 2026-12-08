@@ -1,33 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/state/app_store.dart';
 import '../../courses/data/course_model.dart';
 import '../../study/data/study_session_model.dart';
 import '../../study/data/study_session_statistics.dart';
 
-class StatsScreen extends StatelessWidget {
+class StatsScreen extends ConsumerWidget {
   const StatsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final courseBox = Hive.box<Course>('courses');
-    final sessionBox = Hive.box<StudySession>('studySessions');
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(appStoreProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Statistics')),
-      body: ValueListenableBuilder(
-        valueListenable: courseBox.listenable(),
-        builder: (context, Box<Course> courseBox, _) {
-          return ValueListenableBuilder(
-            valueListenable: sessionBox.listenable(),
-            builder: (context, Box<StudySession> sessionBox, _) {
-              return StatisticsContent(
-                courses: courseBox.values.toList(),
-                sessions: sessionBox.values.toList(),
-                now: DateTime.now(),
-              );
-            },
-          );
-        },
+      body: StatisticsContent(
+        courses: store.courses,
+        sessions: store.sessions,
+        now: DateTime.now(),
       ),
     );
   }

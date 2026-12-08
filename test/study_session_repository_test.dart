@@ -1,15 +1,13 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:udemy_tracker/core/database/app_database.dart';
 import 'package:udemy_tracker/features/courses/data/course_model.dart';
+import 'package:udemy_tracker/features/courses/data/course_repository.dart';
 import 'package:udemy_tracker/features/study/data/study_session_model.dart';
 import 'package:udemy_tracker/features/study/data/study_session_repository.dart';
 import 'package:udemy_tracker/features/study/data/study_session_statistics.dart';
 
-late Directory temporaryDirectory;
-late Box<Course> courseBox;
-late Box<StudySession> sessionBox;
+late Database db;
 
 Course createCourse({int totalMinutes = 120}) {
   return Course(
@@ -39,40 +37,29 @@ StudySession createSession({
 }
 
 Future<Course> saveCourse(Course course) async {
-  await courseBox.put(course.id, course);
-  return courseBox.get(course.id)!;
+  await CourseRepository(db).insert(course);
+  return course;
 }
 
+Future<List<StudySession>> storedSessions() =>
+    StudySessionRepository(db).getAll();
+
 void main() {
-  setUpAll(() async {
-    temporaryDirectory = await Directory.systemTemp.createTemp(
-      'udemy_tracker_study_session_test_',
+  sqfliteFfiInit();
+
+  setUp(() async {
+    db = await AppDatabase.open(
+      factory: databaseFactoryFfi,
+      path: inMemoryDatabasePath,
     );
-    Hive.init(temporaryDirectory.path);
-    if (!Hive.isAdapterRegistered(0)) {
-      Hive.registerAdapter(CourseAdapter());
-    }
-    if (!Hive.isAdapterRegistered(1)) {
-      Hive.registerAdapter(StudySessionAdapter());
-    }
-    courseBox = await Hive.openBox<Course>('courses_test');
-    sessionBox = await Hive.openBox<StudySession>('study_sessions_test');
   });
 
-  tearDown(() async {
-    await courseBox.clear();
-    await sessionBox.clear();
-  });
-
-  tearDownAll(() async {
-    await Hive.close();
-    await temporaryDirectory.delete(recursive: true);
-  });
+  tearDown(() => db.close());
 
   group('StudySessionRepository', () {
     test('creates a persisted session for recorded progress', () async {
       final course = await saveCourse(createCourse());
-      final repository = StudySessionRepository(sessionBox: sessionBox);
+      final repository = StudySessionRepository(db);
       final startedAt = DateTime(2026, 9, 16, 10);
       final endedAt = DateTime(2026, 9, 16, 10, 20);
 
@@ -85,8 +72,12 @@ void main() {
       );
 
       expect(course.completedMinutes, 20);
-      expect(sessionBox.length, 1);
-      final session = sessionBox.values.single;
+      final persistedCourse = (await CourseRepository(db).getAll()).single;
+      expect(persistedCourse.completedMinutes, 20);
+      expect(persistedCourse.lastStudyDate, endedAt);
+      final sessions = await storedSessions();
+      expect(sessions, hasLength(1));
+      final session = sessions.single;
       expect(session.courseId, course.id);
       expect(session.durationMinutes, 20);
       expect(session.startedAt, startedAt);
@@ -96,7 +87,7 @@ void main() {
 
     test('records only the capped progress duration in the session', () async {
       final course = await saveCourse(createCourse(totalMinutes: 10));
-      final repository = StudySessionRepository(sessionBox: sessionBox);
+      final repository = StudySessionRepository(db);
 
       await repository.recordProgress(
         course: course,
@@ -107,12 +98,12 @@ void main() {
       );
 
       expect(course.completedMinutes, 10);
-      expect(sessionBox.values.single.durationMinutes, 10);
+      expect((await storedSessions()).single.durationMinutes, 10);
     });
 
     test('does not create a session for zero minutes', () async {
       final course = await saveCourse(createCourse());
-      final repository = StudySessionRepository(sessionBox: sessionBox);
+      final repository = StudySessionRepository(db);
 
       await repository.recordProgress(
         course: course,
@@ -123,7 +114,7 @@ void main() {
       );
 
       expect(course.completedMinutes, 0);
-      expect(sessionBox.length, 0);
+      expect(await storedSessions(), isEmpty);
     });
   });
 

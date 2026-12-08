@@ -1,26 +1,32 @@
-import 'package:hive/hive.dart';
+import 'package:sqflite/sqflite.dart';
 
-const dailySettingsBoxName = 'settings';
 const dailyAvailableMinutesKey = 'dailyAvailableMinutes';
 const defaultDailyAvailableMinutes = 60;
 
+/// Reads and writes the learner's daily study capacity in `settings`.
 class DailyCapacityRepository {
-  DailyCapacityRepository({Box<int>? settingsBox})
-    : _settingsBox = settingsBox ?? Hive.box<int>(dailySettingsBoxName);
+  DailyCapacityRepository(this._db);
 
-  final Box<int> _settingsBox;
+  static const table = 'settings';
 
-  int get dailyAvailableMinutes {
-    final storedValue = _settingsBox.get(
-      dailyAvailableMinutesKey,
-      defaultValue: defaultDailyAvailableMinutes,
+  final DatabaseExecutor _db;
+
+  Future<int> getDailyAvailableMinutes() async {
+    final rows = await _db.query(
+      table,
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: [dailyAvailableMinutesKey],
     );
+    final storedValue = rows.isEmpty
+        ? null
+        : int.tryParse(rows.single['value']! as String);
     return storedValue == null || storedValue <= 0
         ? defaultDailyAvailableMinutes
         : storedValue;
   }
 
-  Future<void> setDailyAvailableMinutes(int minutes) {
+  Future<void> setDailyAvailableMinutes(int minutes) async {
     if (minutes <= 0) {
       throw ArgumentError.value(
         minutes,
@@ -28,6 +34,9 @@ class DailyCapacityRepository {
         'Daily available minutes must be greater than zero.',
       );
     }
-    return _settingsBox.put(dailyAvailableMinutesKey, minutes);
+    await _db.insert(table, {
+      'key': dailyAvailableMinutesKey,
+      'value': '$minutes',
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 }

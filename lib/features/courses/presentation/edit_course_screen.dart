@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/state/app_store.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/course_progress.dart';
 import '../../planner/domain/daily_planner_service.dart';
 import '../data/course_model.dart';
 import '../domain/course_edit_validation.dart';
 
-class EditCourseScreen extends StatefulWidget {
+class EditCourseScreen extends ConsumerStatefulWidget {
   const EditCourseScreen({super.key, required this.course});
 
   final Course course;
 
   @override
-  State<EditCourseScreen> createState() => _EditCourseScreenState();
+  ConsumerState<EditCourseScreen> createState() => _EditCourseScreenState();
 }
 
-class _EditCourseScreenState extends State<EditCourseScreen> {
+class _EditCourseScreenState extends ConsumerState<EditCourseScreen> {
   late final TextEditingController _titleController;
   late final TextEditingController _durationController;
   late final TextEditingController _sectionsController;
@@ -75,7 +77,37 @@ class _EditCourseScreenState extends State<EditCourseScreen> {
         _targetDate!,
       ).clamp(1, 9999).toInt();
     }
-    await widget.course.save();
+    await ref.read(appStoreProvider).updateCourse(widget.course);
+    if (mounted) {
+      Navigator.pop(context);
+    }
+  }
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete course?'),
+        content: Text(
+          '"${widget.course.title}" and all of its study sessions will be '
+          'permanently deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    await ref.read(appStoreProvider).deleteCourse(widget.course.id);
     if (mounted) {
       Navigator.pop(context);
     }
@@ -92,7 +124,16 @@ class _EditCourseScreenState extends State<EditCourseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit course')),
+      appBar: AppBar(
+        title: const Text('Edit course'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: 'Delete course',
+            onPressed: _confirmDelete,
+          ),
+        ],
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: ListView(

@@ -1,6 +1,4 @@
-import 'package:hive/hive.dart';
-
-part 'study_session_model.g.dart';
+import '../../../core/database/db_date.dart';
 
 enum StudySessionSource {
   timer,
@@ -24,7 +22,7 @@ enum StudySessionSource {
   };
 }
 
-@HiveType(typeId: 1)
+/// An immutable record of study activity. Persisted in `study_sessions`.
 class StudySession {
   const StudySession({
     required this.id,
@@ -35,22 +33,30 @@ class StudySession {
     required this.source,
   });
 
-  @HiveField(0)
   final String id;
-
-  @HiveField(1)
   final String courseId;
-
-  @HiveField(2)
   final DateTime startedAt;
-
-  @HiveField(3)
   final DateTime endedAt;
-
-  @HiveField(4)
   final int durationMinutes;
 
-  /// Stored as a stable string in Hive rather than an enum index.
-  @HiveField(5)
+  /// Stored as a stable string rather than an enum index.
   final StudySessionSource source;
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'course_id': courseId,
+    'started_at': encodeDate(startedAt),
+    'ended_at': encodeDate(endedAt),
+    'duration_minutes': durationMinutes,
+    'source': source.storageValue,
+  };
+
+  factory StudySession.fromMap(Map<String, Object?> map) => StudySession(
+    id: map['id']! as String,
+    courseId: map['course_id']! as String,
+    startedAt: decodeDate(map['started_at']! as String),
+    endedAt: decodeDate(map['ended_at']! as String),
+    durationMinutes: map['duration_minutes']! as int,
+    source: StudySessionSource.fromStorage(map['source']! as String),
+  );
 }

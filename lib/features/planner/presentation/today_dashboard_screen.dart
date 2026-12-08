@@ -1,24 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import '../../../core/settings/daily_capacity_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/state/app_store.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../courses/data/course_model.dart';
-import '../../study/data/study_session_model.dart';
 import '../../study/data/study_session_statistics.dart';
 import '../../study/presentation/study_session_screen.dart';
 import '../domain/daily_planner_service.dart';
 
-class TodayDashboardScreen extends StatelessWidget {
+class TodayDashboardScreen extends ConsumerWidget {
   const TodayDashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final courseBox = Hive.box<Course>('courses');
-    final sessionBox = Hive.box<StudySession>('studySessions');
-    final settingsBox = Hive.box<int>(dailySettingsBoxName);
-    final capacityRepository = DailyCapacityRepository(
-      settingsBox: settingsBox,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(appStoreProvider);
+    final now = DateTime.now();
+    final completedToday = studyMinutesToday(store.sessions, now);
+    final plan = const DailyPlannerService().createPlan(
+      courses: store.courses,
+      dailyAvailableMinutes: store.dailyAvailableMinutes,
+      completedMinutesToday: completedToday,
+      date: now,
     );
+    final coursesById = {for (final course in store.courses) course.id: course};
 
     return Scaffold(
       appBar: AppBar(
@@ -29,66 +32,28 @@ class TodayDashboardScreen extends StatelessWidget {
             tooltip: 'Edit daily study capacity',
             onPressed: () => showDailyCapacityDialog(
               context,
-              initialMinutes: capacityRepository.dailyAvailableMinutes,
-              onSave: capacityRepository.setDailyAvailableMinutes,
+              initialMinutes: store.dailyAvailableMinutes,
+              onSave: store.setDailyAvailableMinutes,
             ),
           ),
         ],
       ),
-      body: ValueListenableBuilder(
-        valueListenable: courseBox.listenable(),
-        builder: (context, Box<Course> courseBox, _) {
-          return ValueListenableBuilder(
-            valueListenable: sessionBox.listenable(),
-            builder: (context, Box<StudySession> sessionBox, _) {
-              return ValueListenableBuilder(
-                valueListenable: settingsBox.listenable(),
-                builder: (context, Box<int> settingsBox, _) {
-                  final now = DateTime.now();
-                  final completedToday = studyMinutesToday(
-                    sessionBox.values,
-                    now,
-                  );
-                  final plan = const DailyPlannerService().createPlan(
-                    courses: courseBox.values,
-                    dailyAvailableMinutes:
-                        capacityRepository.dailyAvailableMinutes,
-                    completedMinutesToday: completedToday,
-                    date: now,
-                  );
-                  final coursesById = {
-                    for (final course in courseBox.values) course.id: course,
-                  };
-
-                  return ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      _TodayProgressCard(plan: plan),
-                      const SizedBox(height: 28),
-                      Text(
-                        "Today's plan",
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 12),
-                      if (plan.items.isEmpty) const _EmptyPlanCard(),
-                      ...plan.items.map((item) {
-                        final course = coursesById[item.courseId];
-                        if (course == null) {
-                          return const SizedBox.shrink();
-                        }
-                        return _PlanCourseCard(
-                          course: course,
-                          item: item,
-                          date: now,
-                        );
-                      }),
-                    ],
-                  );
-                },
-              );
-            },
-          );
-        },
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _TodayProgressCard(plan: plan),
+          const SizedBox(height: 28),
+          Text("Today's plan", style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
+          if (plan.items.isEmpty) const _EmptyPlanCard(),
+          ...plan.items.map((item) {
+            final course = coursesById[item.courseId];
+            if (course == null) {
+              return const SizedBox.shrink();
+            }
+            return _PlanCourseCard(course: course, item: item, date: now);
+          }),
+        ],
       ),
     );
   }

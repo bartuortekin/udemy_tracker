@@ -1,34 +1,33 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/state/app_store.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../planner/domain/daily_planner_service.dart';
 import '../../study/data/study_session_model.dart';
-import '../../study/data/study_session_repository.dart';
 import '../../study/presentation/study_session_screen.dart';
-import '../data/course_model.dart';
 import 'add_course_screen.dart';
 import 'edit_course_screen.dart';
 
-class CourseListScreen extends StatelessWidget {
+class CourseListScreen extends ConsumerWidget {
   const CourseListScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final courseBox = Hive.box<Course>('courses');
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(appStoreProvider);
+    final courses = store.courses;
     const planner = DailyPlannerService();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Courses')),
-      body: ValueListenableBuilder(
-        valueListenable: courseBox.listenable(),
-        builder: (context, Box<Course> courseBox, _) {
-          if (courseBox.values.isEmpty) {
+      body: Builder(
+        builder: (context) {
+          if (courses.isEmpty) {
             return const Center(child: Text('No courses yet.'));
           }
 
           return ListView(
             padding: const EdgeInsets.all(8),
-            children: courseBox.values.map((course) {
+            children: courses.map((course) {
               final total = course.totalDurationMinutes;
               final completed = course.completedMinutes;
               final progress = total > 0
@@ -94,7 +93,7 @@ class CourseListScreen extends StatelessWidget {
                             tooltip: 'Add 30 minutes',
                             onPressed: () async {
                               final now = DateTime.now();
-                              await StudySessionRepository().recordProgress(
+                              await store.recordProgress(
                                 course: course,
                                 requestedMinutes: 30,
                                 startedAt: now,

@@ -1,72 +1,74 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/state/app_store.dart';
 import '../../courses/data/course_model.dart';
+import '../data/study_session_model.dart';
 
-class StudySessionScreen extends StatefulWidget {
-  final Course course;
-
+class StudySessionScreen extends ConsumerStatefulWidget {
   const StudySessionScreen({super.key, required this.course});
 
+  final Course course;
+
   @override
-  State<StudySessionScreen> createState() => _StudySessionScreenState();
+  ConsumerState<StudySessionScreen> createState() => _StudySessionScreenState();
 }
 
-class _StudySessionScreenState extends State<StudySessionScreen> {
+class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
   Timer? _timer;
-  int _seconds = 0;
-  bool _isRunning = false;
+  var _seconds = 0;
+  var _isRunning = false;
+  DateTime? _startedAt;
+
+  /// Elapsed time is derived from the wall clock, so it stays correct even if
+  /// timer ticks are paused while the app is in the background.
+  int get _elapsedSeconds {
+    final startedAt = _startedAt;
+    return startedAt == null
+        ? 0
+        : DateTime.now().difference(startedAt).inSeconds;
+  }
 
   void _startTimer() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() {
-        _seconds++;
-      });
-    });
-
-    setState(() {
-      _isRunning = true;
-    });
-  }
-
-  void _stopTimer() async {
-    _timer?.cancel();
-
-    final minutes = (_seconds / 60).floor();
-    final now = DateTime.now();
-
-    final updatedCourse = widget.course;
-
-    if (minutes > 0) {
-      updatedCourse.completedMinutes += minutes;
-      updatedCourse.todayCompletedMinutes += minutes;
-
-      // streak logic (once per day)
-      if (updatedCourse.lastStudyDate == null ||
-          updatedCourse.lastStudyDate!.day != now.day) {
-        updatedCourse.streak += 1;
+    _startedAt = DateTime.now();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) {
+        setState(() => _seconds = _elapsedSeconds);
       }
-
-      updatedCourse.lastStudyDate = now;
-    } else {
-      updatedCourse.streak = 0;
-    }
-
-    await updatedCourse.save();
-
-    setState(() {
-      _isRunning = false;
     });
-
-    if (mounted) {
-      Navigator.pop(context);
-    }
+    setState(() => _isRunning = true);
   }
 
-  String _formatTime(int seconds) {
-    final min = seconds ~/ 60;
-    final sec = seconds % 60;
-
-    return "${min.toString().padLeft(2, '0')}:${sec.toString().padLeft(2, '0')}";
+  Future<void> _stopTimer() async {
+    _timer?.cancel();
+    final now = DateTime.now();
+    final elapsedMinutes = _elapsedSeconds ~/ 60;
+    final messenger = ScaffoldMessenger.of(context);
+    final update = await ref
+        .read(appStoreProvider)
+        .recordProgress(
+          course: widget.course,
+          requestedMinutes: elapsedMinutes,
+          startedAt: _startedAt ?? now,
+          endedAt: now,
+          source: StudySessionSource.timer,
+        );
+    if (update.recordedMinutes == 0) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            elapsedMinutes == 0
+                ? 'Sessions shorter than one minute are not recorded.'
+                : 'This course is already complete.',
+          ),
+        ),
+      );
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _isRunning = false);
+    Navigator.pop(context);
   }
 
   @override
@@ -88,18 +90,25 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
               style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 40),
-
             if (!_isRunning)
               ElevatedButton(
                 onPressed: _startTimer,
-                child: const Text("Başla"),
+                child: const Text('Start'),
               ),
-
             if (_isRunning)
-              ElevatedButton(onPressed: _stopTimer, child: const Text("Bitir")),
+              ElevatedButton(
+                onPressed: _stopTimer,
+                child: const Text('Finish'),
+              ),
           ],
         ),
       ),
     );
+  }
+
+  String _formatTime(int seconds) {
+    final minutes = seconds ~/ 60;
+    final remainingSeconds = seconds % 60;
+    return '${minutes.toString().padLeft(2, '0')}:${remainingSeconds.toString().padLeft(2, '0')}';
   }
 }
