@@ -21,7 +21,8 @@ Uygulama; günlük çalışma yükünü planlamayı, kurs ilerlemesini takip etm
 - Günlük çalışma kapasitesini değerlendirme
 - Hedef bitiş tarihi belirleme
 - İstatistikler ve Bugün ekranı
-- Hive ile yerel veri saklama
+- SQLite ile yerel veri saklama (eski Hive verileri otomatik taşınır)
+- Kurs silme (kursa ait çalışma oturumlarıyla birlikte)
 
 ## Ekranlar
 
@@ -38,7 +39,9 @@ Uygulama; günlük çalışma yükünü planlamayı, kurs ilerlemesini takip etm
 
 - Flutter
 - Dart
-- Hive
+- SQLite (`sqflite`)
+- Riverpod (durum yönetimi)
+- Hive (yalnızca eski sürüm verilerini taşımak için)
 - Git ve GitHub
 
 Öncelikli hedef platform Android'dir.
@@ -98,18 +101,26 @@ build/app/outputs/flutter-apk/app-release.apk
 
 ## Veri Saklama
 
-Mevcut prototip, kurs ve çalışma verilerini cihaz üzerinde Hive ile saklar.
+Uygulama verileri cihaz üzerinde **SQLite** veritabanında (`udemy_tracker.db`) saklanır:
 
-Ders yönergesindeki SQLite veya uzak sunucu depolama şartını karşılamak amacıyla SQLite'a geçiş planlanmaktadır. SQLite geçişi henüz tamamlanmamıştır.
+| Tablo            | İçerik                                                                 |
+| ---------------- | ---------------------------------------------------------------------- |
+| `courses`        | Kurs bilgileri, ilerleme, hedef tarih                                  |
+| `study_sessions` | Her çalışma oturumu (`course_id` → `courses.id`, `ON DELETE CASCADE`) |
+| `settings`       | Günlük çalışma kapasitesi gibi anahtar–değer ayarları                  |
+
+- İlerleme kaydı ve oturum ekleme tek bir SQLite transaction'ında yapılır.
+- İlk prototip Hive kullanıyordu. Uygulama ilk açılışta eski Hive verilerini bir kez SQLite'a aktarır (`LegacyHiveMigration`).
+- Katmanlar: `AppDatabase` (şema) → repository'ler → `AppStore` (Riverpod `ChangeNotifierProvider`) → ekranlar.
 
 Temel kullanım için Udemy hesabına giriş yapılması gerekmez. Kurs bilgileri kullanıcı tarafından elle girilir.
 
 ## Geliştirme Planı
 
 - [ ] Mevcut kullanıcı akışlarının teslim sürümünde doğrulanması
-- [ ] SQLite veri katmanının oluşturulması
-- [ ] Mevcut Hive verilerinin SQLite'a taşınması
-- [ ] Veri kalıcılığı ve süre hesaplamalarının test edilmesi
+- [x] SQLite veri katmanının oluşturulması
+- [x] Mevcut Hive verilerinin SQLite'a taşınması
+- [x] Veri kalıcılığı ve süre hesaplamalarının test edilmesi
 - [ ] Android cihaz üzerinde kullanılabilirlik kontrolleri
 - [ ] Haftalık ilerleme raporlarının hazırlanması
 - [ ] Tanıtım videosu veya blog yazısının hazırlanması
