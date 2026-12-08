@@ -58,8 +58,8 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
         SnackBar(
           content: Text(
             elapsedMinutes == 0
-                ? 'Sessions shorter than one minute are not recorded.'
-                : 'This course is already complete.',
+                ? 'Bir dakikadan kısa oturumlar kaydedilmez.'
+                : 'Bu kurs zaten tamamlandı.',
           ),
         ),
       );
@@ -93,13 +93,10 @@ class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
             if (!_isRunning)
               ElevatedButton(
                 onPressed: _startTimer,
-                child: const Text('Start'),
+                child: const Text('Başla'),
               ),
             if (_isRunning)
-              ElevatedButton(
-                onPressed: _stopTimer,
-                child: const Text('Finish'),
-              ),
+              ElevatedButton(onPressed: _stopTimer, child: const Text('Bitir')),
           ],
         ),
       ),

@@ -10,18 +10,18 @@ List<String> validateCourseEdit({
 }) {
   final errors = <String>[];
   if (title.trim().isEmpty) {
-    errors.add('Course title cannot be empty.');
+    errors.add('Kurs adı boş olamaz.');
   }
   if (totalDurationMinutes == null || totalDurationMinutes <= 0) {
-    errors.add('Total duration must be greater than zero.');
+    errors.add('Toplam süre sıfırdan büyük olmalı.');
   } else if (totalDurationMinutes < completedMinutes) {
-    errors.add('Total duration cannot be below completed progress.');
+    errors.add('Toplam süre tamamlanan süreden az olamaz.');
   }
   if (totalSections == null || totalSections <= 0) {
-    errors.add('Total sections must be greater than zero.');
+    errors.add('Bölüm sayısı sıfırdan büyük olmalı.');
   }
   if (targetDate != null && calendarDayDifference(startDate, targetDate) < 0) {
-    errors.add('Target date cannot be before the start date.');
+    errors.add('Hedef tarih başlangıç tarihinden önce olamaz.');
   }
   return errors;
 }

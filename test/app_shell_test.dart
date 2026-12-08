@@ -25,15 +25,15 @@ void main() {
       ),
     );
 
-    expect(find.text("Today's plan"), findsOneWidget);
+    expect(find.text('Bugünün planı'), findsOneWidget);
 
-    await tester.tap(find.text('Courses'));
+    await tester.tap(find.text('Kurslar'));
     await tester.pumpAndSettle();
-    expect(find.text('No courses yet.'), findsOneWidget);
+    expect(find.text('Henüz kurs eklenmedi.'), findsOneWidget);
 
-    await tester.tap(find.text('Stats'));
+    await tester.tap(find.text('İstatistik'));
     await tester.pumpAndSettle();
-    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Genel bakış'), findsOneWidget);
 
     await tester.runAsync(db.close);
   });

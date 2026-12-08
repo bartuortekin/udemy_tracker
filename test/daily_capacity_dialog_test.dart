@@ -10,14 +10,14 @@ void main() {
 
       await tester.tap(find.text('Open editor'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Vazgeç'));
       await tester.pumpAndSettle();
       expect(find.text('Saved: none'), findsOneWidget);
 
       await tester.tap(find.text('Open editor'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '90');
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('Kaydet'));
       await tester.pumpAndSettle();
 
       expect(find.text('Saved: 90'), findsOneWidget);
@@ -31,10 +31,10 @@ void main() {
     await tester.tap(find.text('Open editor'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '0');
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Kaydet'));
     await tester.pump();
 
-    expect(find.text('Enter a positive whole number.'), findsOneWidget);
+    expect(find.text('Pozitif bir tam sayı girin.'), findsOneWidget);
     expect(find.byType(DailyCapacityDialog), findsOneWidget);
   });
 }

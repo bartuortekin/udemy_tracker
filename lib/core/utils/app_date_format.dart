@@ -1,20 +1,22 @@
 const _monthNames = [
-  'Jan',
-  'Feb',
+  'Oca',
+  'Şub',
   'Mar',
-  'Apr',
+  'Nis',
   'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
+  'Haz',
+  'Tem',
+  'Ağu',
+  'Eyl',
+  'Eki',
+  'Kas',
+  'Ara',
 ];
 
+/// Formats a date as "16 Eyl", adding the year when it differs from
+/// [referenceDate] (defaults to today), e.g. "3 Oca 2027".
 String formatCompactDate(DateTime date, [DateTime? referenceDate]) {
   final reference = referenceDate ?? DateTime.now();
   final year = date.year == reference.year ? '' : ' ${date.year}';
-  return '${_monthNames[date.month - 1]} ${date.day}$year';
+  return '${date.day} ${_monthNames[date.month - 1]}$year';
 }

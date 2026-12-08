@@ -285,10 +285,7 @@ void main() {
         targetDate: DateTime(2026, 9, 20),
       );
 
-      expect(
-        errors,
-        contains('Total duration cannot be below completed progress.'),
-      );
+      expect(errors, contains('Toplam süre tamamlanan süreden az olamaz.'));
     });
   });
 }

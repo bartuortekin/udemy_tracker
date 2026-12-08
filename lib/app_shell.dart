@@ -31,9 +31,12 @@ class _AppShellState extends State<AppShell> {
           });
         },
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.today), label: 'Today'),
-          NavigationDestination(icon: Icon(Icons.menu_book), label: 'Courses'),
-          NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Stats'),
+          NavigationDestination(icon: Icon(Icons.today), label: 'Bugün'),
+          NavigationDestination(icon: Icon(Icons.menu_book), label: 'Kurslar'),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart),
+            label: 'İstatistik',
+          ),
         ],
       ),
     );

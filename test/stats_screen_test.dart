@@ -51,7 +51,7 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -500));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Course progress'), findsOneWidget);
+    expect(find.text('Kurs ilerlemesi'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

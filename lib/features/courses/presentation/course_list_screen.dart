@@ -18,11 +18,11 @@ class CourseListScreen extends ConsumerWidget {
     const planner = DailyPlannerService();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Courses')),
+      appBar: AppBar(title: const Text('Kurslarım')),
       body: Builder(
         builder: (context) {
           if (courses.isEmpty) {
-            return const Center(child: Text('No courses yet.'));
+            return const Center(child: Text('Henüz kurs eklenmedi.'));
           }
 
           return ListView(
@@ -55,8 +55,8 @@ class CourseListScreen extends ConsumerWidget {
                       const SizedBox(height: 10),
                       LinearProgressIndicator(value: progress),
                       const SizedBox(height: 8),
-                      Text('${(progress * 100).toInt()}% completed'),
-                      Text('Remaining: $remainingHours hours'),
+                      Text('%${(progress * 100).toInt()} tamamlandı'),
+                      Text('Kalan: $remainingHours saat'),
                       Text(_targetText(snapshot.targetDate)),
                       const SizedBox(height: 10),
                       Row(
@@ -72,12 +72,12 @@ class CourseListScreen extends ConsumerWidget {
                               );
                             },
                             icon: const Icon(Icons.play_arrow),
-                            label: const Text('Study'),
+                            label: const Text('Çalış'),
                           ),
                           const Spacer(),
                           IconButton(
                             icon: const Icon(Icons.edit),
-                            tooltip: 'Edit course',
+                            tooltip: 'Kursu düzenle',
                             onPressed: () {
                               Navigator.push(
                                 context,
@@ -90,7 +90,7 @@ class CourseListScreen extends ConsumerWidget {
                           ),
                           IconButton(
                             icon: const Icon(Icons.add),
-                            tooltip: 'Add 30 minutes',
+                            tooltip: '30 dakika ekle',
                             onPressed: () async {
                               final now = DateTime.now();
                               await store.recordProgress(
@@ -126,8 +126,8 @@ class CourseListScreen extends ConsumerWidget {
 
   String _targetText(DateTime? targetDate) {
     if (targetDate == null) {
-      return 'No target date';
+      return 'Hedef tarih yok';
     }
-    return 'Target: ${formatCompactDate(targetDate)}';
+    return 'Hedef: ${formatCompactDate(targetDate)}';
   }
 }

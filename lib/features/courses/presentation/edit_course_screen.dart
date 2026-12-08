@@ -87,19 +87,19 @@ class _EditCourseScreenState extends ConsumerState<EditCourseScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete course?'),
+        title: const Text('Kurs silinsin mi?'),
         content: Text(
-          '"${widget.course.title}" and all of its study sessions will be '
-          'permanently deleted.',
+          '"${widget.course.title}" ve tüm çalışma oturumları kalıcı olarak '
+          'silinecek.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: const Text('Vazgeç'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            child: const Text('Sil'),
           ),
         ],
       ),
@@ -125,11 +125,11 @@ class _EditCourseScreenState extends ConsumerState<EditCourseScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Edit course'),
+        title: const Text('Kursu düzenle'),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Delete course',
+            tooltip: 'Kursu sil',
             onPressed: _confirmDelete,
           ),
         ],
@@ -140,19 +140,19 @@ class _EditCourseScreenState extends ConsumerState<EditCourseScreen> {
           children: [
             TextField(
               controller: _titleController,
-              decoration: const InputDecoration(labelText: 'Course title'),
+              decoration: const InputDecoration(labelText: 'Kurs adı'),
             ),
             TextField(
               controller: _durationController,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Total duration (hours)',
+                labelText: 'Toplam süre (saat)',
               ),
             ),
             TextField(
               controller: _sectionsController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Total sections'),
+              decoration: const InputDecoration(labelText: 'Bölüm sayısı'),
             ),
             const SizedBox(height: 16),
             Row(
@@ -160,18 +160,21 @@ class _EditCourseScreenState extends ConsumerState<EditCourseScreen> {
                 Expanded(
                   child: Text(
                     _targetDate == null
-                        ? 'No target date'
-                        : 'Target: ${_formatDate(_targetDate!)}',
+                        ? 'Hedef tarih yok'
+                        : 'Hedef: ${_formatDate(_targetDate!)}',
                   ),
                 ),
                 TextButton(
                   onPressed: _pickTargetDate,
-                  child: const Text('Choose'),
+                  child: const Text('Seç'),
                 ),
               ],
             ),
             const SizedBox(height: 24),
-            ElevatedButton(onPressed: _save, child: const Text('Save changes')),
+            ElevatedButton(
+              onPressed: _save,
+              child: const Text('Değişiklikleri kaydet'),
+            ),
           ],
         ),
       ),

@@ -53,24 +53,24 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
     final errors = <String>[];
 
     if (title.isEmpty) {
-      errors.add('Course title cannot be empty.');
+      errors.add('Kurs adı boş olamaz.');
     }
     if (durationHours == null || durationHours <= 0) {
-      errors.add('Total duration must be greater than zero.');
+      errors.add('Toplam süre sıfırdan büyük olmalı.');
     }
     if (sections == null || sections <= 0) {
-      errors.add('Total sections must be greater than zero.');
+      errors.add('Bölüm sayısı sıfırdan büyük olmalı.');
     }
     if (_startDate == null) {
-      errors.add('Choose a start date.');
+      errors.add('Başlangıç tarihi seçin.');
     }
     if (_targetDate == null) {
-      errors.add('Choose a target completion date.');
+      errors.add('Hedef bitiş tarihi seçin.');
     }
     if (_startDate != null &&
         _targetDate != null &&
         calendarDayDifference(_startDate!, _targetDate!) < 0) {
-      errors.add('Target date cannot be before the start date.');
+      errors.add('Hedef tarih başlangıç tarihinden önce olamaz.');
     }
 
     if (errors.isNotEmpty) {
@@ -106,11 +106,11 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
       await ref.read(appStoreProvider).addCourse(course);
     } catch (_) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not save the course. Try again.')),
+        const SnackBar(content: Text('Kurs kaydedilemedi. Tekrar deneyin.')),
       );
       return;
     }
-    messenger.showSnackBar(const SnackBar(content: Text('Course saved.')));
+    messenger.showSnackBar(const SnackBar(content: Text('Kurs kaydedildi.')));
     if (mounted) {
       Navigator.pop(context);
     }
@@ -127,40 +127,40 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add course')),
+      appBar: AppBar(title: const Text('Kurs ekle')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
             TextField(
               controller: _titleController,
-              decoration: const InputDecoration(labelText: 'Course title'),
+              decoration: const InputDecoration(labelText: 'Kurs adı'),
             ),
             TextField(
               controller: _durationController,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Total duration (hours)',
+                labelText: 'Toplam süre (saat)',
               ),
             ),
             TextField(
               controller: _sectionsController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Total sections'),
+              decoration: const InputDecoration(labelText: 'Bölüm sayısı'),
             ),
             const SizedBox(height: 16),
             _DateSelector(
-              label: 'Start date',
+              label: 'Başlangıç tarihi',
               date: _startDate,
               onPressed: _pickStartDate,
             ),
             _DateSelector(
-              label: 'Target completion date',
+              label: 'Hedef bitiş tarihi',
               date: _targetDate,
               onPressed: _pickTargetDate,
             ),
             const SizedBox(height: 24),
-            ElevatedButton(onPressed: _saveCourse, child: const Text('Save')),
+            ElevatedButton(onPressed: _saveCourse, child: const Text('Kaydet')),
           ],
         ),
       ),
@@ -185,10 +185,10 @@ class _DateSelector extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            date == null ? 'Choose $label' : '$label: ${_formatDate(date!)}',
+            date == null ? '$label seçin' : '$label: ${_formatDate(date!)}',
           ),
         ),
-        TextButton(onPressed: onPressed, child: const Text('Choose')),
+        TextButton(onPressed: onPressed, child: const Text('Seç')),
       ],
     );
   }

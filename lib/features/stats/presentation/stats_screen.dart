@@ -13,7 +13,7 @@ class StatsScreen extends ConsumerWidget {
     final store = ref.watch(appStoreProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Statistics')),
+      appBar: AppBar(title: const Text('İstatistikler')),
       body: StatisticsContent(
         courses: store.courses,
         sessions: store.sessions,
@@ -46,7 +46,7 @@ class StatisticsContent extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Overview', style: Theme.of(context).textTheme.titleLarge),
+        Text('Genel bakış', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -61,29 +61,26 @@ class StatisticsContent extends StatelessWidget {
                 SizedBox(
                   width: itemWidth,
                   child: _MetricCard(
-                    label: 'Total study time',
+                    label: 'Toplam çalışma',
                     value: _formatHours(totalMinutes),
                   ),
                 ),
                 SizedBox(
                   width: itemWidth,
+                  child: _MetricCard(label: 'Bugün', value: '$todayMinutes dk'),
+                ),
+                SizedBox(
+                  width: itemWidth,
                   child: _MetricCard(
-                    label: 'Today',
-                    value: '$todayMinutes min',
+                    label: 'Son 7 gün',
+                    value: '$last7DaysMinutes dk',
                   ),
                 ),
                 SizedBox(
                   width: itemWidth,
                   child: _MetricCard(
-                    label: 'Last 7 days',
-                    value: '$last7DaysMinutes min',
-                  ),
-                ),
-                SizedBox(
-                  width: itemWidth,
-                  child: _MetricCard(
-                    label: 'Current streak',
-                    value: '$streak days',
+                    label: 'Güncel seri',
+                    value: '$streak gün',
                   ),
                 ),
               ],
@@ -91,25 +88,25 @@ class StatisticsContent extends StatelessWidget {
           },
         ),
         const SizedBox(height: 28),
-        Text('Most studied', style: Theme.of(context).textTheme.titleLarge),
+        Text('En çok çalışılan', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              mostStudiedCourse?.title ?? 'No study sessions yet',
+              mostStudiedCourse?.title ?? 'Henüz çalışma oturumu yok',
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
         ),
         const SizedBox(height: 28),
-        Text('Course progress', style: Theme.of(context).textTheme.titleLarge),
+        Text('Kurs ilerlemesi', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         if (courses.isEmpty)
           const Card(
             child: Padding(
               padding: EdgeInsets.all(16),
-              child: Text('Add a course to start tracking progress.'),
+              child: Text('İlerlemeni takip etmek için bir kurs ekle.'),
             ),
           ),
         ...courses.map((course) => _CourseProgressCard(course: course)),
@@ -140,7 +137,7 @@ class StatisticsContent extends StatelessWidget {
     return null;
   }
 
-  String _formatHours(int minutes) => '${(minutes / 60).toStringAsFixed(1)} h';
+  String _formatHours(int minutes) => '${(minutes / 60).toStringAsFixed(1)} sa';
 }
 
 class _MetricCard extends StatelessWidget {
@@ -195,7 +192,7 @@ class _CourseProgressCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                Text('${(progress * 100).toStringAsFixed(0)}%'),
+                Text('%${(progress * 100).toStringAsFixed(0)}'),
               ],
             ),
             const SizedBox(height: 10),
