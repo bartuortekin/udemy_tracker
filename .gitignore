@@ -46,3 +46,8 @@ app.*.map.json
 
 # Office lock files
 ~$*
+
+# Kişisel plan ve teslim dokümanları yalnızca yerelde tutulur
+/docs/*
+!/docs/screenshots/
+!/docs/assets/
