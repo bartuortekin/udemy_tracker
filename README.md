@@ -7,6 +7,11 @@ Flutter ile geliştirilen, çevrim içi kurslar için kişisel çalışma planla
 **2026–2027 Güz Dönemi, Mobil Programlama Dersi Projesi**
 **Geliştirici ve proje yürütücüsü:** Bartu Örtekin
 
+## Tanıtım
+
+- 🎬 **Final videosu (YouTube):** https://www.youtube.com/watch?v=jMK3f5-d1n0
+- 📝 **Blog yazısı (Medium):** [Flutter ile Online Kurslar İçin Bir Çalışma Planlayıcısı Geliştirdim](https://medium.com/@bartuortekin/flutter-ile-online-kurslar-i%CC%87%C3%A7in-bir-%C3%A7al%C4%B1%C5%9Fma-planlay%C4%B1c%C4%B1s%C4%B1-geli%C5%9Ftirdim-47d0fde868e0)
+
 ## Amaç
 
 Kullanıcının takip ettiği kursları, günlük çalışma kapasitesini ve hedef bitiş tarihlerini tek uygulamada birleştirmek. Uygulama her gün için otomatik bir çalışma planı oluşturur, oturumları kaydeder, ilerlemeyi grafiklerle gösterir ve günlük hatırlatma gönderir.
