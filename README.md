@@ -9,7 +9,9 @@ Flutter ile geliştirilen, çevrim içi kurslar için kişisel çalışma planla
 
 ## Tanıtım
 
-- 🎬 **Final videosu (YouTube):** https://www.youtube.com/watch?v=jMK3f5-d1n0
+- 🎬 **Uygulama tanıtım videosu (YouTube):** https://www.youtube.com/watch?v=p61xu9aTF8E
+- 🧑‍💻 **Uygulama anlatım videosu (kod ve kullanım, Google Drive):** https://drive.google.com/file/d/1y0rsd8e08DrePPlHwuXsB6F9piSJDT-n/view
+- 🎥 **Final sunum videosu (YouTube):** https://www.youtube.com/watch?v=jMK3f5-d1n0
 - 📝 **Blog yazısı (Medium):** [Flutter ile Online Kurslar İçin Bir Çalışma Planlayıcısı Geliştirdim](https://medium.com/@bartuortekin/flutter-ile-online-kurslar-i%CC%87%C3%A7in-bir-%C3%A7al%C4%B1%C5%9Fma-planlay%C4%B1c%C4%B1s%C4%B1-geli%C5%9Ftirdim-47d0fde868e0)
 
 ## Amaç
